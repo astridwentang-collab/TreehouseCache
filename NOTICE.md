@@ -1,12 +1,10 @@
 # Source and scope · 来源与范围
 
-Treehouse Cache is an independent implementation of the project’s own cache experiments. It models four rolling-window and lifetime combinations, compares prefix eligibility with usage counts, and includes a terminal-only probe for compatible endpoints. The UI, inline vector drawings and numerical examples belong to this distribution.
+TreehouseCache implements the project's own rolling-window, stable-prefix, checkpoint and tool-continuation policies as an independent client. The portable module combines src/window.js, src/strategy.js and src/chat.js. A separate numeric simulator shares the same window selector. The optional offline page includes only that selector, the numeric engine, UI code and inline drawings.
 
-The private host application, personal materials, provider configuration, original prompts, conversation logs, exported database, tokenizers and upstream packages are excluded. This distribution does not bundle Everwick or other upstream source files. The price formula uses disjoint token categories and editable reference values. It does not implement a provider billing system.
+The distribution excludes the private host application, personal content, model configuration, conversation logs, credentials, databases, tokenizers and upstream source packages. It includes no Everwick source files. Examples, tests and interface assets are original to this project. The CLI uses Node built-ins. Packaging uses the Python standard library, which is unnecessary for running the client.
 
-The browser artifact is reproducibly built from src/cache.js and web/. Node.js built-in modules provide the build, tests and optional command-line adapter. No third-party runtime packages are required.
-
-Treehouse Cache 独立实现本项目的缓存对照逻辑，包含四种组合、前缀与回执诊断，以及可选的本机终端探测。界面、内嵌矢量图和数字样本为本项目制作。发布范围不含私人宿主程序、个人材料、服务商配置、原始提示词、聊天、运行数据库、分词器、Everwick 或其他上游项目源码。模拟费用按可调整的参考费率分项计算。
+TreehouseCache 将本项目的分批窗口、稳定前缀、分档断点和工具续传策略独立实现为对话客户端。单文件模块由三个自有源文件生成，离线实验室仅共用窗口选择逻辑。发布物不包含私人宿主应用、个人材料、服务配置、聊天记录、密钥、数据库、分词器、Everwick 或其他上游项目源码。
 
 Required Notice: Copyright 2026 astridwentang-collab
 

@@ -5,7 +5,7 @@ https://polyformproject.org/licenses/noncommercial/1.0.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-IwC/Drr1oNm/dbnctblsEm0LJ0AV0xocMpPpeW6opKM='; script-src 'sha256-ZwmXBiOgUHRTxUHmysFSydD6NWouMkNkOjc1kpNSFnY='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-IwC/Drr1oNm/dbnctblsEm0LJ0AV0xocMpPpeW6opKM='; script-src 'sha256-mU2DUNINMeCExoPOcZ3vejwMPl+34QK8q1mWo626tog='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Treehouse Cache · 缓存策略实验室</title>
 <style>:root{color-scheme:light;--ink:#203b33;--pine:#245747;--muted:#64766e;--line:#e4e8df;--paper:#fffefa;--cream:#f7f7ef;--mint:#e7f0e4;--rose:#fbe6dd;--c1:#598876;--c2:#f0bd71;--c3:#a49ac7;--c4:#a1bebe;--c5:#e78f79}
@@ -294,11 +294,59 @@ footer.wrap{text-align:center;padding:30px 0 34px}
     </article>
   </section>
 </main>
-<footer class="wrap">Treehouse Cache &nbsp;·&nbsp; v0.1.0 &nbsp;·&nbsp; PolyForm Noncommercial 1.0.0 &nbsp;·&nbsp; © 2026 astridwentang-collab</footer>
-<script>// Treehouse Cache. All lengths refer to whole, pre-counted segments.
+<footer class="wrap">Treehouse Cache &nbsp;·&nbsp; v0.2.0 &nbsp;·&nbsp; PolyForm Noncommercial 1.0.0 &nbsp;·&nbsp; © 2026 astridwentang-collab</footer>
+<script>// Pure count-based policy shared by the request builder and numeric replay.
+// One chronological entry per complete exchange. Never split an exchange.
+const plans = Object.freeze(['8-short', '8-mixed', '20-short', '20-mixed'])
+const limits = Object.freeze({
+  base: 40, summary: 12000, trigger: 32000, target: 24000, floor: 4, frame: 10
+})
+
+function planWindow(pairs, {plan='20-mixed', mode='off'} = {}) {
+  if (!plans.includes(plan) || !['off','write','hold'].includes(mode)) {
+    throw new TypeError('Invalid plan or summary mode')
+  }
+  if (!Array.isArray(pairs)) throw new TypeError('Expected complete pairs')
+  let raw = 0
+  for (const pair of pairs) {
+    const {size, text=size} = pair
+    if (![size,text].every(n => Number.isSafeInteger(n) && n >= 0) || text > size) {
+      throw new RangeError('Invalid pair size')
+    }
+    raw += size
+    if (!Number.isSafeInteger(raw)) throw new RangeError('Invalid total')
+  }
+  const step = parseInt(plan,10)
+  const due = pairs.length >= limits.base + step
+  let moved = 0, capped = 0, summaryInput = 0
+  if (due && mode === 'off') {
+    // A caller may supply the full uncompressed branch on first use.
+    moved = Math.floor((pairs.length - limits.base) / step) * step
+  } else if (due && mode === 'write') {
+    // One summary batch at most. Advance only after the writer accepts it.
+    while (moved < step) {
+      const {size,text=size} = pairs[moved]
+      if (summaryInput + text > limits.summary) break
+      summaryInput += text
+      moved++
+    }
+  }
+  for (let i=0; i<moved; i++) raw -= pairs[i].size
+  if (raw > limits.trigger) {
+    while (raw > limits.target) {
+      const remaining = pairs.length - moved - capped
+      if (remaining <= limits.floor || (remaining <= 8 && raw <= limits.trigger)) break
+      raw -= pairs[moved + capped++].size
+    }
+  }
+  return {moved, capped, raw, summaryInput, limited:due && moved < step,
+    overflow: raw > limits.trigger, kept:pairs.length - moved - capped}
+}
+
+// Treehouse Cache. All lengths refer to whole, pre-counted segments.
 // No database, tokenizer, host application, billing SDK or network dependency.
 const prices = Object.freeze({ input: 5, read: 0.5, short: 6.25, long: 12.5, output: 30 })
-const plans = Object.freeze(['8-short', '8-mixed', '20-short', '20-mixed'])
+
 const fields = Object.keys(prices)
 const count = n => Number.isSafeInteger(n) && n >= 0 && n <= 10000000
 const amount = n => Number.isFinite(n) && n >= 0 && n <= 1000000
@@ -416,25 +464,6 @@ function validateTrace(trace) {
   return trace
 }
 
-function roll(history, step, adaptive) {
-  // Whole pairs. At most one summary batch is attempted per new question.
-  let moved = 0, limited = false, capped = 0
-  if (history.length >= 40 + step) {
-    let left = adaptive ? 12000 : Infinity
-    while (moved < step && history[moved].size <= left) left -= history[moved++].size
-    limited = moved < step
-    history.splice(0,moved)
-  }
-  let raw = history.reduce((n,p) => n + p.size, 0)
-  if (raw > 32000) {
-    while (raw > 24000 && history.length > 4 && (history.length > 8 || raw > 32000)) {
-      raw -= history.shift().size
-      capped++
-    }
-  }
-  return {moved,limited,capped,raw,overflow:raw > 32000}
-}
-
 function run(trace, plan, rates, reuse) {
   const step = parseInt(plan,10), mixed = plan.endsWith('mixed')
   const {resident,guide,imageLife} = trace
@@ -444,7 +473,8 @@ function run(trace, plan, rates, reuse) {
   for (const [i,t] of trace.turns.entries()) {
     const why = []
     if (t.reset) { history.length = 0; hasSummary = false; prior = null; why.push('reset') }
-    const w = roll(history, step, trace.summary > 0)
+    const w = planWindow(history, {plan,mode:trace.summary > 0 ? 'write' : 'off'})
+    history.splice(0,w.moved+w.capped)
     if (w.moved) { rolls++; why.push('roll') }
     if (w.limited) why.push('limited')
     if (w.capped) why.push('cap')
@@ -750,7 +780,7 @@ function inspect() {
       '回执仅作对照，不参与模拟排名。'))
   }
   $('issue').value = [
-    'Treehouse Cache v0.1.0 | ' + ($('kind').value === 'imported' ? 'custom (trace omitted)' : 'demo: '+$('kind').value),
+    'Treehouse Cache v0.2.0 | ' + ($('kind').value === 'imported' ? 'custom (trace omitted)' : 'demo: '+$('kind').value),
     'Base: '+$('base').value+' | Focus: '+current+' | Reuse: '+$('reuse').value+'%',
     'Resident / guide / summary / imageLife: '+Object.keys(contextKeys).map(k=>trace[k]).join(' / '),
     'USD per million: '+JSON.stringify(ratesNow),

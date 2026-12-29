@@ -1,7 +1,8 @@
 // Treehouse Cache. All lengths refer to whole, pre-counted segments.
 // No database, tokenizer, host application, billing SDK or network dependency.
 export const prices = Object.freeze({ input: 5, read: 0.5, short: 6.25, long: 12.5, output: 30 })
-export const plans = Object.freeze(['8-short', '8-mixed', '20-short', '20-mixed'])
+import { plans, planWindow } from './window.js'
+export { plans }
 const fields = Object.keys(prices)
 const count = n => Number.isSafeInteger(n) && n >= 0 && n <= 10000000
 const amount = n => Number.isFinite(n) && n >= 0 && n <= 1000000
@@ -119,25 +120,6 @@ export function validateTrace(trace) {
   return trace
 }
 
-function roll(history, step, adaptive) {
-  // Whole pairs. At most one summary batch is attempted per new question.
-  let moved = 0, limited = false, capped = 0
-  if (history.length >= 40 + step) {
-    let left = adaptive ? 12000 : Infinity
-    while (moved < step && history[moved].size <= left) left -= history[moved++].size
-    limited = moved < step
-    history.splice(0,moved)
-  }
-  let raw = history.reduce((n,p) => n + p.size, 0)
-  if (raw > 32000) {
-    while (raw > 24000 && history.length > 4 && (history.length > 8 || raw > 32000)) {
-      raw -= history.shift().size
-      capped++
-    }
-  }
-  return {moved,limited,capped,raw,overflow:raw > 32000}
-}
-
 function run(trace, plan, rates, reuse) {
   const step = parseInt(plan,10), mixed = plan.endsWith('mixed')
   const {resident,guide,imageLife} = trace
@@ -147,7 +129,8 @@ function run(trace, plan, rates, reuse) {
   for (const [i,t] of trace.turns.entries()) {
     const why = []
     if (t.reset) { history.length = 0; hasSummary = false; prior = null; why.push('reset') }
-    const w = roll(history, step, trace.summary > 0)
+    const w = planWindow(history, {plan,mode:trace.summary > 0 ? 'write' : 'off'})
+    history.splice(0,w.moved+w.capped)
     if (w.moved) { rolls++; why.push('roll') }
     if (w.limited) why.push('limited')
     if (w.capped) why.push('cap')

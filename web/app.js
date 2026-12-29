@@ -211,7 +211,7 @@ function inspect() {
       '回执仅作对照，不参与模拟排名。'))
   }
   $('issue').value = [
-    'Treehouse Cache v0.1.0 | ' + ($('kind').value === 'imported' ? 'custom (trace omitted)' : 'demo: '+$('kind').value),
+    'Treehouse Cache v0.2.0 | ' + ($('kind').value === 'imported' ? 'custom (trace omitted)' : 'demo: '+$('kind').value),
     'Base: '+$('base').value+' | Focus: '+current+' | Reuse: '+$('reuse').value+'%',
     'Resident / guide / summary / imageLife: '+Object.keys(contextKeys).map(k=>trace[k]).join(' / '),
     'USD per million: '+JSON.stringify(ratesNow),

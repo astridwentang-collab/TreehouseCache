@@ -1,22 +1,20 @@
 ---
-name: Cache diagnostic / 缓存排查
-about: Reproduce with numeric samples only / 优先用内置数字样本复现
+name: Strategy bug / 缓存策略问题
+about: Report a runtime or simulation problem with a minimal reproduction / 用最小示例反馈问题
 title: "[Cache] "
 ---
 
-## Expected / 预期
-
-## Observed / 实际
+## Expected and observed / 预期与实际
 
 ## Reproduction / 复现步骤
 
-Which demo, settings and turn? Paste the single-turn summary from the simulator if useful. No API calls are needed.
-建议注明样本、设置和轮次。可复制逐轮诊断下的排查摘要，无需为复现额外调用 API。
+Which plan, request number and checkpoint? Can you reproduce it with node start.mjs or invented counts?
+请注明策略、轮次与断点。可以使用随包示例或自拟的数字说明，无需另花钱重跑。
 
 ## Environment / 环境
 
-Version and browser or Node.js major version only.
-只需项目版本和浏览器或 Node.js 主版本。
+Version, Node.js major version and standard or breakpoints mode.
+项目版本、Node.js 主版本、接口模式。
 
-- [ ] I removed private traces, endpoints, credentials, prompts and response bodies.
-- [ ] 我已经检查过内容，不含私人记录、接口信息、凭据、提示词或完整响应。
+- [ ] No real history, snapshots, credentials, provider URLs, tool results or raw responses.
+- [ ] 我已移除真实历史、快照、凭据、服务地址、工具结果和完整响应。

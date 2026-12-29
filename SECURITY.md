@@ -1,5 +1,9 @@
 # Privacy and reporting · 隐私与反馈
 
+The client keeps conversation state in memory. Live mode sends real messages, selected history, images, tools and optional summaries to the chosen service. Check that service's privacy terms. Review your gateway URL. Never put the API key in the endpoint or on the command line. Use one instance per authorized user, model and branch. Validate all tool arguments and capabilities before executing tools. Keep snapshot() output and request bodies private. A failed turn cannot undo network charges or external actions.
+
+客户端在内存中保存会话。真实聊天会把本轮输入和选中的历史、图片、工具与可选摘要发送到你指定的服务。不同用户、模型和分支应独立管理实例，工具必须由宿主验证权限与参数。请勿分享 snapshot() 输出或原始请求。
+
 Open index.html locally for offline use. The page does not load remote resources, persist imported records, read environment variables, or accept API keys. Exports are explicit browser downloads. Relative timing and token counts can still reveal patterns. Prefer a built-in trace and one-turn diagnostic summary. Inspect even that summary before posting.
 
 The optional terminal probe is a separate program. It only contacts the chosen HTTPS endpoint after --live and interactive confirmation. Use a trusted computer and terminal. Review the entire destination, including its path. Neither the path nor the model name should contain secrets. A browser page or support message should never ask for your key. Avoid terminal recording and do not attach screenshots containing account or endpoint data.

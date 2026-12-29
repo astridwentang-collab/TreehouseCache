@@ -4,6 +4,7 @@ import { Writable } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import { open } from 'node:fs/promises'
 import { extractReceipt, validateReport } from '../src/cache.js'
+import { encodeRequest } from '../src/strategy.js'
 
 export function prepare(argv) {
   const opt = {live:false, save:false, mode:'auto'}
@@ -34,16 +35,12 @@ export function prepare(argv) {
 export function payload(model, mode, n) {
   // The only variable part of the test input is the last probe number.
   const pad = Array.from({length:420}, (_,i) => 'sample-' + String(i).padStart(3,'0')).join(' ')
-  const part = {type:'input_text', text:'Test pattern. Ignore these sample labels. ' + pad}
+  const prefix = 'Test pattern. Ignore these sample labels. ' + pad
   const body = {model, store:false, max_output_tokens:64, input:[
-    {role:'developer',content:[part]},
+    {role:'developer',content:prefix},
     {role:'user',content:'Probe ' + n + '. Return only the digit 1.'}
   ]}
-  if (mode !== 'auto') {
-    body.prompt_cache_options = {mode:'implicit',ttl:'30m'}
-    part.prompt_cache_breakpoint = mode === 'mixed' ? {mode:'explicit',ttl:'12h'} : {mode:'explicit'}
-  }
-  return body
+  return encodeRequest(body,[{segment:'resident',index:0}],mode)
 }
 
 export async function probe(opt, key, send) {
@@ -66,7 +63,7 @@ async function main(args) {
     process.exitCode = 1
     return
   }
-  const size = payload('preview',opt.mode,1).input[0].content[0].text.length
+  const size = payload('preview','auto',1).input[0].content.length
   console.error('Treehouse Cache · ' + opt.mode + ' · 2 requests · ' + size + ' shared characters · max 64 output tokens each')
   if (!opt.live) {
     console.error('DRY RUN · no key read, no requests sent, no files written. See README for live mode.')

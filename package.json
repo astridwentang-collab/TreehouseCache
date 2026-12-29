@@ -1,16 +1,24 @@
 {
   "name": "treehouse-cache",
-  "version": "0.1.0",
-  "description": "Offline prompt cache strategy comparisons, receipt diagnostics and an optional two-request probe",
+  "version": "0.2.0",
+  "description": "Build cache-aware LLM requests with rolling conversation windows, tiered prefix checkpoints and stable tool continuations",
   "type": "module",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
-  "exports": "./src/cache.js",
-  "engines": { "node": ">=22" },
+  "exports": {
+    ".": "./src/index.js",
+    "./strategy": "./src/strategy.js",
+    "./window": "./src/window.js",
+    "./cache": "./src/cache.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "test": "node --test test/cache.test.js test/probe.test.js",
-    "check": "node scripts/build.mjs --check && node --test test/cache.test.js test/probe.test.js",
-    "probe": "node cli/probe.mjs"
+    "build": "node scripts/kit.mjs && node scripts/build.mjs",
+    "test": "node --test test/strategy.test.js test/cache.test.js test/probe.test.js",
+    "check": "node scripts/kit.mjs --check && node scripts/build.mjs --check && node --test test/strategy.test.js test/cache.test.js test/probe.test.js",
+    "probe": "node cli/probe.mjs",
+    "example": "node kit/start.mjs"
   }
 }
