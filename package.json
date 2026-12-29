@@ -1,6 +1,6 @@
 {
   "name": "treehouse-cache",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Build cache-aware LLM requests with rolling conversation windows, tiered prefix checkpoints and stable tool continuations",
   "type": "module",
   "private": true,

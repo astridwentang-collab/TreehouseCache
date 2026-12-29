@@ -55,12 +55,16 @@ async function live(args) {
     while (true) {
       const question=await rl.question('You > ')
       if (question==='/exit') break
-      if (question==='/reset') {chat.reset();console.log('Cleared.');continue}
+      if (question==='/reset') {await chat.reset();console.log('Cleared.');continue}
       if (!question.trim()) continue
-      const {answer,window,usage}=await chat.ask(question)
+      const {answer,window,usage,comparison,cache}=await chat.ask(question)
       console.log('Assistant >',answer.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g,''))
       console.log('History:',window.kept,'· Rolled:',window.moved,'· Size trim:',window.capped)
       console.table(usage)
+      if(cache) console.log('Locally matched pairs:',cache.matched,'· Protected through:',cache.guard)
+      if(comparison) console.table(comparison.map(({plan,actual,rounds,usd})=>({
+        plan, basis:actual?'usage':'simulation', rounds, USD:usd.toFixed(6)
+      })))
     }
   } finally { rl.close() }
 }

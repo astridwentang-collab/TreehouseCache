@@ -1,5 +1,6 @@
 import { prepareTurn, createSender } from './strategy.js'
 import { plans } from './window.js'
+import { createCheckpointStore } from './reuse.js'
 
 const byteSize = text => new TextEncoder().encode(text).length
 function requireText(value, field) {
@@ -59,12 +60,16 @@ function usageOf(result,kind,policy,retried=false) {
 export function createChat({
   model, resident, send, plan='20-mixed', format='standard', guide='', tools=[],
   handleTool, maxContinuations=4, summarize=false, countTokens=byteSize,
+  checkpointStore, scope, rates,
   imageLife=2, retryWithoutMarkers=false, verify, initialState={history:[],summary:''}
 }) {
   if (!plans.includes(plan) || !Number.isSafeInteger(maxContinuations) || maxContinuations<0 ||
     !['boolean','function'].includes(typeof summarize) || typeof countTokens !== 'function' ||
     (handleTool != null && typeof handleTool !== 'function') || (verify != null && typeof verify !== 'function'))
     throw new TypeError('Invalid chat options')
+  if(checkpointStore && (typeof scope!=='string'||!scope.trim())) throw new TypeError('Specify a private scope per conversation')
+  const store=checkpointStore??createCheckpointStore()
+  const cacheScope=scope??'session'
   const fixed = structuredClone({model,resident,plan,format,guide,tools,imageLife})
   const transmit = createSender(send,{retryWithoutMarkers})
   let state = structuredClone(initialState), busy = false
@@ -72,7 +77,7 @@ export function createChat({
     if (verify && await verify() !== true) throw new Error('Request no longer authorized')
     return true
   }
-  async function ask(question,{imageUrls=[],memory=[],now=new Date().toISOString()}={}) {
+  async function ask(question,{imageUrls=[],memory=[],now=new Date().toISOString(),forkAfter=0,version}={}) {
     if (busy) throw new Error('Await the previous turn before starting another')
     busy = true
     try {
@@ -92,6 +97,7 @@ export function createChat({
         return answerText(result)
       }
       const turn = await prepareTurn({...fixed,state,question,now:currentClock,imageUrls,memory,
+        checkpointStore:store,scope:cacheScope,forkAfter,countTokens,
         summarize:summarize ? writer : undefined})
       const suffix=[]
       let answer
@@ -115,15 +121,25 @@ export function createChat({
       }
       const q=await countTokens(question), a=await countTokens(answer)
       if (![q,a].every(n=>Number.isSafeInteger(n) && n>=0)) throw new RangeError('Invalid token count')
-      const next=turn.complete({answer,clock:'Asked: '+now+' | Answered: '+new Date().toISOString(),tokens:q+a})
+      const next=turn.complete({answer,version,clock:'Asked: '+now+' | Answered: '+new Date().toISOString(),tokens:q+a})
       await authorize()
+      const calls=usage.filter(row=>row.kind!=='summary')
+      const marked=calls.length && calls.every(row=>!row.retried&&row.policy!=='auto')
+      let comparison=null
+      if(marked){
+        try { comparison=turn.compareUsage(usage,rates) }
+        catch { /* Incomplete or malformed receipts cannot price a turn. */ }
+        turn.confirm(calls[0].policy,calls[0].long)
+      }
       state=next
       return {answer,usage,window:turn.window,checkpoints:turn.checkpoints,
+        cache:turn.cache,comparison,
         units:countTokens===byteSize ? 'utf8-byte-estimate' : 'caller-count'}
     } finally { busy=false }
   }
   return Object.freeze({ask,snapshot:()=>structuredClone(state),reset(){
     if (busy) throw new Error('Cannot reset during a turn')
     state={history:[],summary:''}
+    return store.clear(cacheScope,model)
   }})
 }

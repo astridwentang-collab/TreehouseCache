@@ -26,7 +26,9 @@ test('same window policy across API, numeric simulator and portable file',async(
 test('the 12h override ends before guide and summary, dynamic content stays last',async()=>{
   const state={history:history(2),summary:'notes'}
   const a=await prepareTurn({...opts,guide:'guide',state,now:'clock',memory:['retrieved']})
-  assert.deepEqual(a.checkpoints.map(c=>c.index),[1,3,9])
+  assert.deepEqual(a.checkpoints.map(c=>c.index),[1,6,9])
+  assert.deepEqual(a.checkpoints.map(c=>c.segment),['resident','guard','history'])
+  assert.equal(marker(a.body.input[3]),undefined)
   assert.deepEqual(a.body.input.map(m=>marker(m)?.ttl).filter(Boolean),['12h'])
   assert.equal(marker(a.body.input[1]).ttl,'12h')
   assert.equal(marker(a.body.input[2]),undefined)

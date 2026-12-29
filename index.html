@@ -5,7 +5,7 @@ https://polyformproject.org/licenses/noncommercial/1.0.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-IwC/Drr1oNm/dbnctblsEm0LJ0AV0xocMpPpeW6opKM='; script-src 'sha256-mU2DUNINMeCExoPOcZ3vejwMPl+34QK8q1mWo626tog='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-IwC/Drr1oNm/dbnctblsEm0LJ0AV0xocMpPpeW6opKM='; script-src 'sha256-aDbRmq15l5IjSS6Y9Xv48YhYAN0ZQbo1sV3EMjXUSrQ='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Treehouse Cache · 缓存策略实验室</title>
 <style>:root{color-scheme:light;--ink:#203b33;--pine:#245747;--muted:#64766e;--line:#e4e8df;--paper:#fffefa;--cream:#f7f7ef;--mint:#e7f0e4;--rose:#fbe6dd;--c1:#598876;--c2:#f0bd71;--c3:#a49ac7;--c4:#a1bebe;--c5:#e78f79}
@@ -294,7 +294,7 @@ footer.wrap{text-align:center;padding:30px 0 34px}
     </article>
   </section>
 </main>
-<footer class="wrap">Treehouse Cache &nbsp;·&nbsp; v0.2.0 &nbsp;·&nbsp; PolyForm Noncommercial 1.0.0 &nbsp;·&nbsp; © 2026 astridwentang-collab</footer>
+<footer class="wrap">Treehouse Cache &nbsp;·&nbsp; v0.3.0 &nbsp;·&nbsp; PolyForm Noncommercial 1.0.0 &nbsp;·&nbsp; © 2026 astridwentang-collab</footer>
 <script>// Pure count-based policy shared by the request builder and numeric replay.
 // One chronological entry per complete exchange. Never split an exchange.
 const plans = Object.freeze(['8-short', '8-mixed', '20-short', '20-mixed'])
@@ -780,7 +780,7 @@ function inspect() {
       '回执仅作对照，不参与模拟排名。'))
   }
   $('issue').value = [
-    'Treehouse Cache v0.2.0 | ' + ($('kind').value === 'imported' ? 'custom (trace omitted)' : 'demo: '+$('kind').value),
+    'Treehouse Cache v0.3.0 | ' + ($('kind').value === 'imported' ? 'custom (trace omitted)' : 'demo: '+$('kind').value),
     'Base: '+$('base').value+' | Focus: '+current+' | Reuse: '+$('reuse').value+'%',
     'Resident / guide / summary / imageLife: '+Object.keys(contextKeys).map(k=>trace[k]).join(' / '),
     'USD per million: '+JSON.stringify(ratesNow),

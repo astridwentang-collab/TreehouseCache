@@ -3,9 +3,11 @@ from pathlib import Path
 from io import BytesIO
 from zipfile import ZipFile, ZipInfo, ZIP_STORED
 import sys
+import json
 
 root = Path(__file__).resolve().parents[1]
-out = root / "download" / "TreehouseCache-v0.2.0.zip"
+version = json.loads((root / "package.json").read_text(encoding="utf8"))["version"]
+out = root / "download" / f"TreehouseCache-v{version}.zip"
 members = ("kit/TreehouseCache.mjs", "kit/start.mjs", "kit/START.md", "LICENSE")
 buf = BytesIO()
 with ZipFile(buf, "w", compression=ZIP_STORED) as z:

@@ -1,8 +1,10 @@
 # TreehouseCache · 长对话缓存策略代码包
 
-**[下载 TreehouseCache-v0.2.0.zip ↓](https://github.com/astridwentang-collab/TreehouseCache/raw/refs/heads/main/download/TreehouseCache-v0.2.0.zip)**　[单文件源码](kit/TreehouseCache.mjs) · [完整接入说明](kit/START.md) · [English](README.md)
+**[下载 TreehouseCache-v0.3.0.zip ↓](https://github.com/astridwentang-collab/TreehouseCache/raw/refs/heads/main/download/TreehouseCache-v0.3.0.zip)**　[单文件源码](kit/TreehouseCache.mjs) · [完整接入说明](kit/START.md) · [English](README.md)
 
 把对话交给 `chat.ask()`，由代码管理最近原话、分批滚动、分档断点、图片保留和工具续传。你可以直接在终端聊天，也可以把一个 JS 文件接进现有项目。无需安装依赖。
+
+**v0.3.0 更新**　切分支时保护共同历史，可选 SQLite 恢复 30 分钟短档断点和估价记录。接入方负责恢复获准的聊天原文。[分支和重启示例](kit/START.md)。默认仅用内存。
 
 ## 下载后直接用
 
@@ -38,7 +40,7 @@ const chat = createChat({
 
 await chat.ask('给花园想两个名字。')
 const result = await chat.ask('哪个更短？')
-console.log(result.answer, result.window, result.usage)
+console.log(result.answer, result.window, result.usage, result.comparison)
 ```
 
 同一分支复用实例。每个用户、分支、模型单独创建实例。只有最终回复完成后才更新本地状态。默认只存内存，snapshot() 含原文，请勿贴进 Issue。
@@ -57,7 +59,7 @@ console.log(result.answer, result.window, result.usage)
 **断点怎么放**
 
 1. 固定工具定义和常驻指令保持稳定。分档模式只给最后一条常驻文本标记 12 小时。工具结果不放在这里。
-2. 导航和工作摘要共用一个短断点。摘要更新后，常驻段仍能单独复用。
+2. 最新历史和较早的共用位置各留一处。优先复用上轮的有效位置，有空位时保护最近分叉或倒数第二轮。不足两处历史时，可为导航与摘要保留短断点。
 3. 每组历史按原问、回答、固定时间排列。遇到仍在传输的历史图片，断点停在其前一组完整问答的时间末尾。图片默认随原问再带两轮。
 4. 当前时间、当轮检索结果和用户输入放在末尾。工具调用及结果继续追加，保留原有请求前缀。
 
@@ -76,12 +78,13 @@ console.log(result.answer, result.window, result.usage)
 
 ## 代码在哪里
 
+- [分支断点、重启恢复、四价估算](src/reuse.js)
 - [会话封装、摘要与工具循环](src/chat.js)
 - [滚动窗口与容量限制](src/window.js)
 - [请求顺序、断点和兼容处理](src/strategy.js)
 - [直接运行的终端示例](kit/start.mjs)
 - [请求级回归测试](test/strategy.test.js)
 
-要比较四种方案的估价，再看[可选的实验室](docs/lab.zh-CN.md)。代码包运行不依赖网页。
+断点模式下回报完整时，result.comparison 首行按当轮实际方案用量计价，其余三行由本机估算。工具续传合并，摘要费另列。程序不会额外调用模型。想用一串数字离线回放，可看[可选的实验室](docs/lab.zh-CN.md)。代码包运行不依赖网页。
 
 [反馈问题](https://github.com/astridwentang-collab/TreehouseCache/issues/new?template=diagnostic.md) · [隐私说明](SECURITY.md) · [非商业许可](LICENSE)
