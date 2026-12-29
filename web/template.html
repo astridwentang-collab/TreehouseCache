@@ -1,0 +1,150 @@
+<!doctype html>
+<!-- Treehouse Cache | PolyForm Noncommercial 1.0.0
+Required Notice: Copyright 2026 astridwentang-collab
+https://polyformproject.org/licenses/noncommercial/1.0.0 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-STYLE_DIGEST'; script-src 'sha256-SCRIPT_DIGEST'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treehouse Cache · 缓存策略实验室</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand">
+    <svg width="46" height="48" viewBox="0 0 52 54" fill="none" aria-hidden="true">
+      <path d="M22 46V24m5 22V24m-7 9h10m-10 6h10m-10 6h10" stroke="#79533f" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M12 34C1 33 0 22 7 19 4 11 11 6 18 8 22-1 37 2 38 11 48 10 52 21 46 26 49 35 38 40 32 35Z" fill="#8eae84" stroke="#254d41" stroke-width="2"/>
+      <path d="M15 32V21l10-8 10 8v11z" fill="#ffe3ad" stroke="#473e2f" stroke-width="2"/>
+      <path d="m12 22 13-12 14 12-3 2-11-9-10 9z" stroke="#473e2f" stroke-width="1.5" fill="#ed977c" stroke-linejoin="round"/>
+      <path d="M23 32v-8h5v8M10 33h30" stroke="#473e2f" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M15 49h19" stroke="#85a077" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <span>Treehouse <i>Cache</i></span>
+  </div>
+  <nav aria-label="实验室页面">
+    <button data-view="sim" aria-pressed="true">策略对比</button>
+    <button data-view="audit" aria-pressed="false">回执核对</button>
+    <button data-view="live" aria-pressed="false">接口试验</button>
+  </nav>
+  <div class="local"><span></span> 本地运行 · 0 外发</div>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><div class="eyebrow" id="kicker">01 &nbsp; / &nbsp; SIMULATOR</div><h1 id="heading">缓存策略实验室</h1>
+    <p id="sub">把同一段对话按四种策略重算，看看钱花在了哪里。</p></div>
+    <div class="actions">
+      <button class="btn" id="load">导入数字 JSON</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+      <button class="btn green" id="save">导出样本 ↓</button>
+    </div>
+  </div>
+  <p id="status" role="status" hidden></p>
+  <section id="sim" class="grid">
+    <aside class="panel settings">
+      <div class="split"><h2>实验设置</h2><button id="reset" class="link">恢复默认</button></div>
+      <label class="block">对话样本
+        <select id="kind"><option value="mixed">综合 · 图文与工具</option><option value="short">短聊 · 连续问答</option><option value="long">长文 · 触发容量上限</option><option value="imported" disabled>导入的数字记录</option></select>
+      </label>
+      <div class="meta" id="counts"></div>
+      <label class="block">对照基准
+        <select id="base"><option value="8-short">滚 8 · 全 30m</option><option value="8-mixed">滚 8 · 常驻 12h</option><option value="20-short">滚 20 · 全 30m</option><option value="20-mixed">滚 20 · 常驻 12h</option></select>
+      </label>
+      <div class="rule"></div>
+      <label for="reuse" class="split"><span>可复用前缀命中假设</span><strong id="ratio">100%</strong></label>
+      <input id="reuse" type="range" min="0" max="100" step="1" value="100">
+      <div class="split meta"><span>只写不读</span><span>充分复用</span></div>
+      <p class="hint">只作用于相同且未过期的前缀。改动前缀或移窗仍可能需要重写。</p>
+      <div class="rule"></div>
+      <div class="split"><h3>上下文</h3><span class="meta">tokens</span></div>
+      <div id="config"></div>
+      <div class="rule"></div>
+      <details id="pricing"><summary>参考单价 <span class="meta">USD / 百万</span></summary>
+        <div id="rates"></div><p class="hint">可手动替换为自己的费率。调整后也会用于回执核对。</p>
+      </details>
+    </aside>
+    <div class="results">
+      <div class="hero">
+        <div><div class="eyebrow">预计最低总费用</div><div id="best" class="big"></div><div class="caption" id="winner"></div></div>
+        <div><div class="eyebrow">相对基准少花</div><div class="big" id="saving"></div><div class="caption" id="difference"></div></div>
+        <svg viewBox="0 0 211 128" class="grove" aria-hidden="true">
+          <circle cx="153" cy="46" r="26" fill="#f5cc88"/>
+          <path d="M0 118Q36 79 91 109Q162 59 217 79V133H0" fill="#54826a"/>
+          <path d="M0 137Q87 86 226 114V138" fill="#92ad7c"/>
+          <g stroke-linejoin="round" stroke-linecap="round">
+          <path d="M83 110V44m0 44-25-24m26 20 20-15" stroke="#c09a72" stroke-width="8"/>
+          <path d="M65 73C21 82 25 43 45 42Q36 14 64 18C72-9 118 7 111 28Q145 34 129 60Q138 85 96 78Z" fill="#99b883" stroke="#afc990" stroke-width="2"/>
+          <path d="M44 78Q44 65 53 64Q52 52 71 57L85 66L72 79" fill="#6e986d"/>
+          <path d="M64 77V53L88 33L112 53V77Z" stroke="#3c5043" stroke-width="2" fill="#f0d5a2"/>
+          <path d="M58 53 88 26 118 53 113 57 88 35 63 57Z" fill="#eb9980" stroke="#3c5043" stroke-width="2"/>
+          <path d="M75 77V60H86V77M96 55H104V64H96Z" stroke="#59523d" stroke-width="2" fill="#feeba9"/>
+          <path d="M51 78H127" stroke="#594f3c" stroke-width="5"/>
+          <path d="M104 81 96 117M118 81 110 117M104 86H116M102 93H114M101 100H113M99 107H111" fill="none" stroke="#e6c491" stroke-width="2.3"/>
+          <path d="M178 99V75M33 107V86" fill="none" stroke="#234e43" stroke-width="3"/>
+          <path d="M161 87L178 49 195 87ZM21 99 33 70 45 99Z" fill="#2a5a49"/>
+          <path d="M45 10v10m-5-5h10m77 10v8m-4-4h8M15 53v6m-3-3h6" stroke="#f7eab4" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+      <article class="panel compare">
+        <div class="split"><h2>四种策略</h2><span class="meta">基础窗口 40 轮 · 费用为模拟值</span></div>
+        <div class="scroll"><table><thead><tr><th>策略</th><th>输入命中</th><th>滚动</th><th>总费用</th><th>相对基准</th></tr></thead><tbody id="plans"></tbody></table></div>
+        <p class="hint">点击策略查看逐轮明细。常驻 12h 方案的其他可缓存部分均为 30m。</p>
+      </article>
+      <article class="panel timeline">
+        <div class="split"><h2>逐轮诊断</h2><span id="selected" class="pill"></span></div>
+        <div class="legend"><span>读取</span><span>30m 写入</span><span>12h 写入</span><span>普通输入</span><span>输出</span></div>
+        <figure>
+          <canvas id="plot" aria-label="各轮费用构成，使用下方滑块选择轮次"></canvas>
+          <figcaption class="split meta"><span>第 1 轮</span><span id="plotTop"></span><span id="last"></span></figcaption>
+        </figure>
+        <input type="range" id="round" min="1" max="96" aria-label="查看第几轮">
+        <div class="split"><strong id="roundName"></strong><span id="roundCost"></span></div>
+        <div id="why"></div>
+        <div id="detail"></div>
+        <details class="issue"><summary>生成 GitHub 排查摘要</summary>
+          <p class="hint">只含所选轮的模拟计数和实验设置，不含逐轮记录或回执。自定义样本不会自动分享，数字仍可能透露使用习惯，请先检查。</p>
+          <textarea id="issue" aria-label="本轮排查摘要" readonly rows="9"></textarea>
+          <button class="btn" id="selectIssue">选中内容</button>
+        </details>
+      </article>
+      <details class="panel methods"><summary>计算口径与限制</summary>
+        <p>内置样本只有生成的数量和相对间隔。全部费用用上方参考单价估算，不代表供应商报价或真实账单。输入命中率为预计读取 ÷ 总输入。</p>
+        <p>常驻含固定工具定义。导航、可选摘要和历史分别按前缀是否保持一致计算。30 分钟和 12 小时均按相邻请求的间隔判断，恰好到期算失效。只跟踪上一次请求。</p>
+        <p>满 48 或 60 轮后，下次请求最多移出 8 或 20 轮。摘要非零时每次最多处理 12,000 个原文 tokens。超过 32,000 时另按整轮压到约 24,000。若保留四轮仍超限，页面会单独提示。摘要生成费、被省略的分词开销和网关内部规则不计入。</p>
+        <p>图片随问答保留指定轮数，历史断点停在第一张有效图片前。同轮工具续传假设可复用上次完整输入。诊断解释本地模拟中的变化，不能据此确定服务商未命中的原因。</p>
+      </details>
+    </div>
+  </section>
+  <section id="audit" hidden>
+    <article class="panel wide">
+      <div class="split"><h2 id="receiptTitle">回执预览</h2><span class="pill" id="receiptSource"></span></div>
+      <p class="hint" id="receiptNote"></p>
+      <div class="scroll"><table><thead><tr><th>请求</th><th>输入</th><th>输出</th><th>读取</th><th>30m 写</th><th>12h 写</th><th>命中</th><th>按费率估</th><th>已报 USD</th></tr></thead><tbody id="receipts"></tbody></table></div>
+      <div id="auditText"></div>
+      <div class="actions"><button class="btn" id="prev">上一页</button><span class="meta" id="page"></span><button class="btn" id="next">下一页</button></div>
+    </article>
+    <article class="panel wide"><h2>怎样核对</h2>
+      <p>使用接口试验生成的数字文件，或导入包含逐请求回执的样本。这里只有提供方返回的美元金额算作已报费用。没有写入明细时，仍能查看命中率。</p>
+      <p>请勿导入原始请求、完整响应、密钥或聊天。导出的文件只保留允许的数字、开关和策略枚举。精确的数字也可能透露使用习惯，分享前请自行检查。</p>
+    </article>
+  </section>
+  <section id="live" hidden>
+    <article class="panel wide">
+      <span class="pill">需下载完整项目 · Node.js 22+</span>
+      <h2>先预演，再决定要不要付费</h2>
+      <p>在项目目录打开终端。下面这条只预览请求规模，不读取密钥，不联网。</p>
+      <pre>node cli/probe.mjs</pre>
+      <h3>用自己的接口测两次请求</h3>
+      <p>确认服务支持 Responses 格式后，替换 HOST 和 MODEL。只使用自己信任的 HTTPS 地址。终端会再次要求确认目标，随后隐藏输入一次性使用的密钥。不要把密钥写进命令。</p>
+      <pre>node cli/probe.mjs --endpoint https://HOST/v1/responses --model MODEL --mode auto --live --save</pre>
+      <p>两次请求的固定部分相同，末尾编号不同，每次输出最多 64 tokens。可能产生费用。默认 auto 不发送显式缓存字段。仅在网关支持时改为 short 或 mixed。失败即停，不重试。</p>
+      <p>将生成的 <code>probe.local.json</code> 导入“回执核对”。两次探测只检查固定前缀，不能验证完整滚窗。网页始终离线运行。</p>
+    </article>
+  </section>
+</main>
+<footer class="wrap">Treehouse Cache &nbsp;·&nbsp; v0.1.0 &nbsp;·&nbsp; PolyForm Noncommercial 1.0.0 &nbsp;·&nbsp; © 2026 astridwentang-collab</footer>
+<script>/* APP */</script>
+</body>
+</html>

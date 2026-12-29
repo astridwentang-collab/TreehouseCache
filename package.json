@@ -1,0 +1,16 @@
+{
+  "name": "treehouse-cache",
+  "version": "0.1.0",
+  "description": "Offline prompt cache strategy comparisons, receipt diagnostics and an optional two-request probe",
+  "type": "module",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "exports": "./src/cache.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/cache.test.js test/probe.test.js",
+    "check": "node scripts/build.mjs --check && node --test test/cache.test.js test/probe.test.js",
+    "probe": "node cli/probe.mjs"
+  }
+}

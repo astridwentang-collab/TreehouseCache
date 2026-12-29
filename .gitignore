@@ -1,0 +1,27 @@
+# Closed list. Local measurements, credentials, build debris and archives stay out.
+*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/diagnostic.md
+!/README.md
+!/README.zh-CN.md
+!/LICENSE
+!/NOTICE.md
+!/SECURITY.md
+!/package.json
+!/index.html
+!/src/
+!/src/cache.js
+!/web/
+!/web/app.js
+!/web/template.html
+!/web/style.css
+!/scripts/
+!/scripts/build.mjs
+!/test/
+!/test/cache.test.js
+!/test/probe.test.js
+!/cli/
+!/cli/probe.mjs
